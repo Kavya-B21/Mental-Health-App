@@ -89,132 +89,207 @@ export default function Profile() {
   };
 
   return (
-    <div style={page}>
+    <div style={styles.page}>
       <Navbar />
 
-      <div style={container}>
-        <div style={card}>
-          <div style={avatarWrap}>
-            <img
-              src={
-                preview ||
-                avatarUrl ||
-                `https://api.dicebear.com/7.x/initials/svg?seed=${email}`
-              }
-              alt="avatar"
-              style={avatar}
+      <div style={styles.container}>
+        <div style={styles.card}>
+
+          <div style={styles.avatarSection}>
+            <div style={styles.avatarGlow}>
+              <img
+                src={
+                  preview ||
+                  avatarUrl ||
+                  `https://api.dicebear.com/7.x/initials/svg?seed=${email}`
+                }
+                alt="avatar"
+                style={styles.avatar}
+              />
+            </div>
+
+            <label style={styles.uploadBtn}>
+              Update Photo
+              <input
+                type="file"
+                accept="image/*"
+                hidden
+                onChange={handleFileChange}
+              />
+            </label>
+          </div>
+
+          <h2 style={styles.title}>Profile Settings</h2>
+
+          <div style={styles.inputGroup}>
+            <label style={styles.label}>Full Name</label>
+            <input
+              style={styles.input}
+              placeholder="Enter full name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
             />
           </div>
 
-          <label style={uploadBtn}>
-            Add / Change Profile Picture
+          <div style={styles.inputGroup}>
+            <label style={styles.label}>Email Address</label>
             <input
-              type="file"
-              accept="image/*"
-              hidden
-              onChange={handleFileChange}
+              style={styles.inputDisabled}
+              value={email}
+              disabled
             />
-          </label>
+          </div>
 
-          <h2 style={title}>My Profile</h2>
+          <div style={styles.inputGroup}>
+            <label style={styles.label}>Phone Number</label>
+            <input
+              style={styles.input}
+              placeholder="Enter phone number"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+            />
+          </div>
 
-          <input
-            style={input}
-            placeholder="Full Name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
-
-          <input style={inputDisabled} value={email} disabled />
-
-          <input
-            style={input}
-            placeholder="Phone"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-          />
-
-          <button style={saveBtn} onClick={saveProfile}>
+          <button style={styles.saveBtn} onClick={saveProfile}>
             Save Changes
           </button>
         </div>
       </div>
+
+      <style>{`
+        input:focus {
+          border-color: #6366f1;
+          box-shadow: 0 0 0 3px rgba(99,102,241,0.3);
+        }
+
+        button:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 0 25px rgba(236,72,153,0.5);
+        }
+      `}</style>
     </div>
   );
 }
 
-/* ---------------- STYLES ---------------- */
+/* ===================== DARK THEME STYLES ===================== */
 
-const page = {
-  minHeight: "100vh",
-  background: "linear-gradient(135deg,#f0fdfa,#ecfeff)",
-};
+const styles = {
+  page: {
+    minHeight: "100vh",
+    background: "#0a0f1a",
+  },
 
-const container = {
-  minHeight: "calc(100vh - 70px)",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  padding: "40px",
-};
+  container: {
+    minHeight: "calc(100vh - 70px)",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    padding: "40px",
+  },
 
-const card = {
-  width: "100%",
-  maxWidth: "420px",
-  background: "#fff",
-  padding: "32px",
-  borderRadius: "18px",
-  boxShadow: "0 15px 40px rgba(0,0,0,0.12)",
-  textAlign: "center",
-};
+  card: {
+    width: "100%",
+    maxWidth: "460px",
+    padding: "40px",
+    borderRadius: "24px",
 
-const avatarWrap = {
-  display: "flex",
-  justifyContent: "center",
-  marginBottom: "12px",
-};
+    background: "rgba(15, 23, 42, 0.92)",
+    backdropFilter: "blur(12px)",
+    WebkitBackdropFilter: "blur(12px)",
 
-const avatar = {
-  width: "100px",
-  height: "100px",
-  borderRadius: "50%",
-  border: "4px solid #0f766e",
-  objectFit: "cover",
-};
+    border: "1px solid rgba(99,102,241,0.35)",
+    boxShadow: "0 25px 70px rgba(0,0,0,0.7)",
 
-const uploadBtn = {
-  fontSize: "13px",
-  color: "#0f766e",
-  cursor: "pointer",
-  marginBottom: "16px",
-  display: "inline-block",
-};
+    textAlign: "center",
+    animation: "fadeIn 0.8s ease",
+  },
 
-const title = {
-  marginBottom: "18px",
-  color: "#0f172a",
-};
+  avatarSection: {
+    marginBottom: "16px",
+  },
 
-const input = {
-  width: "100%",
-  padding: "12px",
-  marginBottom: "12px",
-  borderRadius: "10px",
-  border: "1px solid #cbd5e1",
-};
+  avatarGlow: {
+    width: "120px",
+    height: "120px",
+    borderRadius: "50%",
+    margin: "0 auto 10px",
 
-const inputDisabled = {
-  ...input,
-  background: "#f1f5f9",
-};
+    background: "linear-gradient(135deg, #6366f1, #ec4899)",
+    padding: "3px",
+  },
 
-const saveBtn = {
-  width: "100%",
-  padding: "14px",
-  borderRadius: "12px",
-  border: "none",
-  background: "#0f766e",
-  color: "#fff",
-  fontWeight: 600,
-  cursor: "pointer",
+  avatar: {
+    width: "100%",
+    height: "100%",
+    borderRadius: "50%",
+    objectFit: "cover",
+    border: "4px solid #0f172a",
+  },
+
+  uploadBtn: {
+    fontSize: "13px",
+    color: "#a5b4fc",
+    cursor: "pointer",
+    display: "inline-block",
+    marginBottom: "10px",
+  },
+
+  title: {
+    fontSize: "28px",
+    fontWeight: "800",
+    marginBottom: "20px",
+
+    background: "linear-gradient(90deg, #6366f1, #ec4899)",
+    WebkitBackgroundClip: "text",
+    WebkitTextFillColor: "transparent",
+  },
+
+  inputGroup: {
+    textAlign: "left",
+    marginBottom: "16px",
+  },
+
+  label: {
+    display: "block",
+    fontSize: "13px",
+    marginBottom: "6px",
+    color: "#c7d2fe",
+  },
+
+  input: {
+    width: "100%",
+    padding: "14px 16px",
+    borderRadius: "14px",
+    border: "1px solid rgba(99,102,241,0.3)",
+    fontSize: "15px",
+    outline: "none",
+    transition: "0.25s",
+    background: "#111827",
+    color: "#e2e8f0",
+  },
+
+  inputDisabled: {
+    width: "100%",
+    padding: "14px 16px",
+    borderRadius: "14px",
+    border: "1px solid rgba(99,102,241,0.2)",
+    fontSize: "15px",
+    outline: "none",
+    background: "#0f172a",
+    color: "#94a3b8",
+  },
+
+  saveBtn: {
+    width: "100%",
+    marginTop: "12px",
+    padding: "15px",
+    borderRadius: "16px",
+    border: "none",
+    background: "linear-gradient(90deg, #6366f1, #ec4899)",
+    color: "#fff",
+    fontSize: "16px",
+    fontWeight: "700",
+    cursor: "pointer",
+    transition: "0.3s",
+  },
 };

@@ -1,0 +1,16 @@
+# Virtual env
+venv/
+Backend/venv/
+
+# Runtime & cache
+__pycache__/
+*.pyc
+*.csv
+# Runtime data
+Backend/data/patient_records.json
+Backend/uploads/
+
+# OS
+.DS_Store
+Backend/data/
+Backend/uploads/

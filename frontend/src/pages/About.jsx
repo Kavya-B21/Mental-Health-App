@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import Navbar from "../components/Navbar";
+import Navbar from "../components/navbar";
 
 export default function About() {
   const sectionRef = useRef(null);
@@ -16,16 +16,17 @@ export default function About() {
   }, []);
 
   return (
-    <div style={page}>
-         <Navbar />
+    <div style={styles.page}>
+      <Navbar />
+
       {/* HERO SECTION */}
-      <section style={hero}>
-        <div style={heroContent}>
-          <h1 style={heroTitle}>
-            About <span style={highlight}>MindCare</span>
+      <section style={styles.hero}>
+        <div style={styles.heroContent}>
+          <h1 style={styles.heroTitle}>
+            About <span style={styles.highlight}>MindCare</span>
           </h1>
 
-          <p style={heroText}>
+          <p style={styles.heroText}>
             MindCare is a comprehensive mental health analytics and wellness
             platform designed to empower individuals and organizations to
             understand, track, and improve mental well-being through
@@ -38,173 +39,170 @@ export default function About() {
       <section
         ref={sectionRef}
         style={{
-          ...contentSection,
-          ...(visible ? fadeIn : hidden),
+          ...styles.contentSection,
+          ...(visible ? styles.fadeIn : styles.hidden),
         }}
       >
-        <div style={grid}>
-          <div style={card}>
-            <h2 style={title}>Our Vision</h2>
-            <p style={text}>
-              To create a world where mental health is prioritized,
-              understood, and supported through intelligent technology,
-              enabling early detection, timely intervention, and long-term
-              emotional resilience.
-            </p>
-          </div>
+        <div style={styles.grid}>
+          <InfoCard
+            title="Our Vision"
+            text="To create a world where mental health is prioritized, understood, and supported through intelligent technology, enabling early detection, timely intervention, and long-term emotional resilience."
+          />
 
-          <div style={card}>
-            <h2 style={title}>Our Mission</h2>
-            <p style={text}>
-              To bridge mental healthcare gaps using predictive analytics,
-              personalized insights, and secure digital experiences that
-              promote emotional wellness.
-            </p>
-          </div>
+          <InfoCard
+            title="Our Mission"
+            text="To bridge mental healthcare gaps using predictive analytics, personalized insights, and secure digital experiences that promote emotional wellness."
+          />
 
-          <div style={card}>
-            <h2 style={title}>Why MindCare</h2>
-            <p style={text}>
-              Millions face mental health challenges without timely support.
-              MindCare combines data science and empathy to enable proactive
-              care, reduce stigma, and promote healthier lives.
-            </p>
-          </div>
+          <InfoCard
+            title="Why MindCare"
+            text="Millions face mental health challenges without timely support. MindCare combines data science and empathy to enable proactive care, reduce stigma, and promote healthier lives."
+          />
 
-          <div style={card}>
-            <h2 style={title}>Our Approach</h2>
-            <p style={text}>
-              We integrate artificial intelligence, clinical psychology
-              principles, and user-centered design to deliver ethical,
-              reliable, and impactful mental health solutions.
-            </p>
-          </div>
+          <InfoCard
+            title="Our Approach"
+            text="We integrate artificial intelligence, clinical psychology principles, and user-centered design to deliver ethical, reliable, and impactful mental health solutions."
+          />
         </div>
 
-        {/* FEATURES */}
-        <div style={featureSection}>
-          <h2 style={featureTitle}>What We Offer</h2>
-
-          <div style={featureGrid}>
-            <div style={featureCard}>Mental Health Risk Prediction</div>
-            <div style={featureCard}>Care Gap Analysis</div>
-            <div style={featureCard}>Personalized Wellness Insights</div>
-            <div style={featureCard}>Predictive Analytics</div>
-            <div style={featureCard}>Secure Data Management</div>
-            <div style={featureCard}>Ethical AI Solutions</div>
-          </div>
-        </div>
+       
+        
       </section>
     </div>
   );
 }
 
-/* ================= STYLES ================= */
+/* ================= REUSABLE CARD ================= */
 
-const page = {
-  minHeight: "100vh",
-  width: "100%",
-  background:
-    "linear-gradient(135deg, rgba(240,253,250,1), rgba(255,255,255,1))",
-};
+function InfoCard({ title, text }) {
+  return (
+    <div
+      style={styles.card}
+      onMouseEnter={(e) =>
+        (e.currentTarget.style.transform = "translateY(-6px)")
+      }
+      onMouseLeave={(e) =>
+        (e.currentTarget.style.transform = "translateY(0)")
+      }
+    >
+      <h2 style={styles.cardTitle}>{title}</h2>
+      <p style={styles.cardText}>{text}</p>
+    </div>
+  );
+}
 
-const hero = {
-  minHeight: "40vh",     // reduced height (was larger)
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  padding: "120px 100px 40px",   // pushes content downward from navbar
-  textAlign: "center",
-};
+/* ================= STYLES - DARK THEME ================= */
 
+const styles = {
+  page: {
+    minHeight: "100vh",
+    width: "100%",
+    background: "#0a0f1a",
+  },
 
-const heroContent = {
-  maxWidth: "900px",
-  textAlign: "center",
-};
+  hero: {
+    minHeight: "38vh",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    padding: "120px 100px 40px",
+    textAlign: "center",
+  },
 
-const heroTitle = {
-  fontSize: "52px",
-  marginBottom: "16px",
-  marginTop: "10px",    // slight spacing from top
-  color: "#0f172a",
-};
+  heroContent: {
+    maxWidth: "950px",
+  },
 
-const highlight = {
-  color: "#0f766e",
-};
+  heroTitle: {
+    fontSize: "54px",
+    marginBottom: "14px",
+    color: "#e2e8f0",
+    fontWeight: 800,
+  },
 
-const heroText = {
-  fontSize: "20px",
-  lineHeight: "1.8",
-  color: "#475569",
-};
+  highlight: {
+    background: "linear-gradient(135deg,#6366f1,#ec4899)",
+    WebkitBackgroundClip: "text",
+    WebkitTextFillColor: "transparent",
+  },
 
-const contentSection = {
-  padding: "30px 100px 80px",   // top padding reduced
-};
+  heroText: {
+    fontSize: "19px",
+    lineHeight: "1.8",
+    color: "#94a3b8",
+  },
 
-const grid = {
-  display: "grid",
-  gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-  gap: "28px",
-  marginBottom: "80px",
-};
+  contentSection: {
+    padding: "30px 120px 80px",
+  },
 
-const card = {
-  padding: "28px",
-  borderRadius: "18px",
-  background: "#ffffff",
-  boxShadow: "0 20px 40px rgba(0,0,0,0.08)",
-};
+  grid: {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+    gap: "26px",
+    marginBottom: "80px",
+  },
 
-const title = {
-  fontSize: "22px",
-  fontWeight: "700",
-  marginBottom: "12px",
-  color: "#0f172a",
-};
+  card: {
+    padding: "30px",
+    borderRadius: "20px",
+    background: "#0f172a",
+    border: "1px solid rgba(99,102,241,0.25)",
+    boxShadow: "0 20px 40px rgba(99,102,241,0.15)",
+    transition: "0.4s ease",
+    cursor: "default",
+  },
 
-const text = {
-  fontSize: "16px",
-  lineHeight: "1.7",
-  color: "#475569",
-};
+  cardTitle: {
+    fontSize: "22px",
+    fontWeight: "700",
+    marginBottom: "12px",
+    color: "#818cf8",
+  },
 
-const featureSection = {
-  textAlign: "center",
-};
+  cardText: {
+    fontSize: "16px",
+    lineHeight: "1.7",
+    color: "#cbd5f5",
+  },
 
-const featureTitle = {
-  fontSize: "36px",
-  fontWeight: "800",
-  marginBottom: "40px",
-};
+  featureSection: {
+    textAlign: "center",
+  },
 
-const featureGrid = {
-  display: "grid",
-  gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-  gap: "20px",
-};
+  featureTitle: {
+    fontSize: "34px",
+    fontWeight: "800",
+    marginBottom: "36px",
+    color: "#818cf8",
+  },
 
-const featureCard = {
-  padding: "22px",
-  borderRadius: "16px",
-  background: "linear-gradient(135deg,#0f766e,#14b8a6)",
-  color: "#ffffff",
-  fontWeight: "600",
-  textAlign: "center",
-  boxShadow: "0 15px 30px rgba(0,0,0,0.12)",
-};
+  featureGrid: {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))",
+    gap: "20px",
+  },
 
-/* FADE IN ANIMATION */
-const fadeIn = {
-  opacity: 1,
-  transform: "translateY(0)",
-  transition: "all 0.8s ease",
-};
+  featureCard: {
+    padding: "24px",
+    borderRadius: "18px",
+    background: "linear-gradient(135deg,#6366f1,#ec4899)",
+    color: "#ffffff",
+    fontWeight: "700",
+    textAlign: "center",
+    boxShadow: "0 15px 30px rgba(236,72,153,0.25)",
+    transition: "0.4s ease",
+    cursor: "default",
+  },
 
-const hidden = {
-  opacity: 0,
-  transform: "translateY(40px)",
+  fadeIn: {
+    opacity: 1,
+    transform: "translateY(0)",
+    transition: "all 0.8s ease",
+  },
+
+  hidden: {
+    opacity: 0,
+    transform: "translateY(40px)",
+  },
 };

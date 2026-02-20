@@ -1,11 +1,13 @@
 import React, { useState } from "react";
-import bgImage from "../assets/form-bg.png";
 import { supabase } from "../supabaseClient";
 
-const MentalHealthForm = () => {
+const MentalHealthForm = ({ onResult, onInputs })=> {
   const [form, setForm] = useState({ ALCDAY4: 0, AGE: "" });
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
+  const [city, setCity] = useState("");
+const [state, setState] = useState("");
+
 
   const update = (key, value) => {
     setForm(prev => ({ ...prev, [key]: value }));
@@ -34,42 +36,58 @@ const MentalHealthForm = () => {
     /* ---------------- ML Payload ---------------- */
 
     const mlPayload = {
-      _AGE_G: mapAgeToGroup(Number(form.AGE)),
-      _SEX: Number(form._SEX),
-      MARITAL: Number(form.MARITAL),
-      EMPLOY1: Number(form.EMPLOY1),
-      INCOME3: Number(form.INCOME3),
-      EDUCA: Number(form.EDUCA),
-      MEDCOST1: Number(form.MEDCOST1),
-      SDHFOOD1: Number(form.SDHFOOD1),
-      SDHBILLS: Number(form.SDHBILLS),
-      EXERANY2: Number(form.EXERANY2),
-      SMOKE100: Number(form.SMOKE100),
-      ALCDAY4: Number(form.ALCDAY4),
-      DIABETE4: Number(form.DIABETES),
-      HAVARTH4: Number(form.ARTHRITIS),
-      GENHLTH: Number(form.GENHLTH),
-      LSATISFY: Number(form.LSATISFY),
-      EMTSUPRT: Number(form.EMTSUPRT),
-    };
+  _AGE_G: mapAgeToGroup(Number(form.AGE || 18)),
+
+  _SEX: Number(form._SEX || 1),
+
+  MARITAL: Number(form.MARITAL || 1),
+  EMPLOY1: Number(form.EMPLOY1 || 1),
+  INCOME3: Number(form.INCOME3 || 1),
+  EDUCA: Number(form.EDUCA || 1),
+
+  MEDCOST1: Number(form.MEDCOST1 ?? 0),
+  SDHFOOD1: Number(form.SDHFOOD1 || 3),
+  SDHBILLS: Number(form.SDHBILLS || 3),
+
+  EXERANY2: Number(form.EXERANY2 ?? 0),
+  SMOKE100: Number(form.SMOKE100 ?? 0),
+
+  ALCDAY4: Number(form.ALCDAY4 || 0),
+
+  DIABETE4: Number(form.DIABETES ?? 0),
+  HAVARTH4: Number(form.ARTHRITIS ?? 0),
+
+  GENHLTH: Number(form.GENHLTH || 3),
+  LSATISFY: Number(form.LSATISFY || 2),
+  EMTSUPRT: Number(form.EMTSUPRT || 3),
+
+  city: city || "",
+  state: state || ""
+};
+
 
     /* ---------------- Call ML API ---------------- */
 
-    const mlResponse = await fetch("http://127.0.0.1:5000/risk", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      mode: "cors",
-      body: JSON.stringify(mlPayload)
-    });
+    /* ---------------- Call ML API ---------------- */
 
-    if (!mlResponse.ok) {
-      throw new Error("ML API Error");
-    }
+const mlResponse = await fetch("http://127.0.0.1:5000/care-gap/self-check", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify(mlPayload)
+});
+
+if (!mlResponse.ok) {
+  throw new Error("ML API Error");
+}
+
 
     const mlResult = await mlResponse.json();
     setResult(mlResult);
+onResult?.(mlResult);   // 🔥 THIS IS THE KEY
+onInputs?.(mlPayload);
+
 
     /* ---------------- Store In Supabase ---------------- */
 
@@ -105,9 +123,11 @@ const MentalHealthForm = () => {
     alert("✅ Risk analysis completed successfully!");
 
   } catch (err) {
-    console.error("ERROR:", err);
-    alert("❌ Error occurred. Check console.");
-  } finally {
+  console.error("FULL ERROR:", err);
+
+  alert("API Error: " + err.message);
+}
+ finally {
     setLoading(false);
   }
 };
@@ -118,7 +138,7 @@ const MentalHealthForm = () => {
   };
 
   return (
-    <div style={styles.page}>
+    <div style={styles.container}>
       <div style={styles.card}>
 
         <h2 style={styles.heading}>🧠 Mental Health Risk Screening</h2>
@@ -260,6 +280,26 @@ const MentalHealthForm = () => {
               <option value="5">Never</option>
             </Select>
           </Section>
+          <div style={styles.group}>
+  <label style={styles.label}>City</label>
+  <input
+    type="text"
+    style={styles.input}
+    value={city}
+    onChange={(e) => setCity(e.target.value)}
+  />
+</div>
+
+<div style={styles.group}>
+  <label style={styles.label}>State</label>
+  <input
+    type="text"
+    style={styles.input}
+    value={state}
+    onChange={(e) => setState(e.target.value)}
+  />
+</div>
+
 
         </div>
          
@@ -289,13 +329,24 @@ const MentalHealthForm = () => {
     <h3 style={styles.resultTitle}>🧠 Risk Assessment Result</h3>
 
     <div style={styles.resultGrid}>
-      <ResultItem label="Risk Percentage" value={`${result.risk_percentage}%`} />
-      <ResultItem label="Risk Type" value={result.risk_type} />
-      <ResultItem label="Care Gap Required" value={result.care_gap_required ? "Yes" : "No"} />
-      <ResultItem label="Next Action" value={result.next_action} />
+      <ResultItem
+        label="Risk Score"
+        value={`${result.risk_score}%`}
+      />
+
+      <ResultItem
+        label="Recommended Action"
+        value={result.action}
+      />
+
+      <ResultItem
+        label="Message"
+        value={result.message}
+      />
     </div>
   </div>
 )}
+
 
       </div>
     
@@ -397,118 +448,122 @@ const ResultItem = ({ label, value }) => (
 /* ---------- STYLES ---------- */
 
 const styles = {
- page: {
-  background: `
-    linear-gradient(
-      rgba(248,255,253,0.75),
-      rgba(236,254,255,0.75)
-    ),
-    url(${bgImage})
-  `,
-  backgroundSize: "cover",
-  backgroundPosition: "center",
-  backgroundRepeat: "no-repeat",   // ✅ no tiling
-  backgroundAttachment: "fixed",   // ✅ fixed background
-  minHeight: "100vh",
-  display: "flex",
-  justifyContent: "center",
-  padding: 30
-},
-
-
-
+  container: {
+    minHeight: "100vh",
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "flex-start",
+    padding: 30,
+    background: "#0a0f1a",
+  },
 
   card: {
-    background: "#ffffff",
+    background: "#0f172a",
     padding: 38,
     width: "92%",
-    maxWidth: 850,
+    maxWidth: 900,
     borderRadius: 26,
-    boxShadow: "0 30px 60px rgba(15,118,110,0.18)"
+    border: "1px solid rgba(99,102,241,0.3)",
+    boxShadow: "0 25px 60px rgba(99,102,241,0.25)",
   },
 
   heading: {
     textAlign: "center",
     fontSize: 32,
-    fontWeight: 800
+    fontWeight: 800,
+    color: "#e2e8f0",
+    marginBottom: 10,
   },
 
   subtitle: {
     textAlign: "center",
-    color: "#475569",
-    marginBottom: 32
+    color: "#94a3b8",
+    marginBottom: 32,
   },
 
   formFlow: {
     display: "flex",
     flexDirection: "column",
-    gap: 36
+    gap: 36,
   },
 
   section: {
-    background: "#f8fafc",
+    background: "#111827",
     borderRadius: 20,
-    padding: 26
+    padding: 26,
+    border: "1px solid rgba(99,102,241,0.2)",
   },
 
   sectionTitle: {
     fontSize: 18,
     fontWeight: 700,
     marginBottom: 18,
-    color: "#0f766e"
+    color: "#818cf8",
   },
 
   sectionContent: {
     display: "flex",
     flexDirection: "column",
-    gap: 18
+    gap: 18,
   },
 
-  label: { fontWeight: 600 },
+  label: {
+    fontWeight: 600,
+    color: "#cbd5f5",
+  },
 
   input: {
     padding: 12,
     borderRadius: 12,
-    border: "1px solid #cbd5f5"
+    border: "1px solid rgba(99,102,241,0.3)",
+    background: "#0f172a",
+    color: "#e2e8f0",
   },
 
   select: {
     padding: 12,
     borderRadius: 12,
-    border: "1px solid #cbd5f5"
+    border: "1px solid rgba(99,102,241,0.3)",
+    background: "#0f172a",
+    color: "#e2e8f0",
   },
 
-  range: { width: "100%" },
+  range: {
+    width: "100%",
+    accentColor: "#6366f1",
+  },
 
   radioGroup: {
     display: "flex",
     gap: 12,
-    flexWrap: "wrap"
+    flexWrap: "wrap",
   },
 
   radioBtn: {
     padding: "10px 18px",
     borderRadius: 16,
-    border: "1px solid #cbd5f5",
-    background: "#fff",
-    cursor: "pointer"
+    border: "1px solid rgba(99,102,241,0.3)",
+    background: "#0f172a",
+    color: "#e2e8f0",
+    cursor: "pointer",
   },
 
   radioActive: {
-    background: "linear-gradient(135deg,#0f766e,#14b8a6)",
-    color: "#fff"
+    background: "linear-gradient(135deg,#6366f1,#ec4899)",
+    color: "#fff",
+    border: "none",
   },
 
   star: {
     fontSize: 28,
     cursor: "pointer",
-    marginRight: 6
+    marginRight: 6,
   },
 
   emojiGroup: {
     display: "flex",
     gap: 14,
-    flexWrap: "wrap"
+    flexWrap: "wrap",
   },
 
   emojiBox: {
@@ -517,94 +572,97 @@ const styles = {
     borderRadius: 16,
     textAlign: "center",
     width: 110,
-    border: "2px solid #e5e7eb",
-    background: "#fff"
+    border: "1px solid rgba(99,102,241,0.3)",
+    background: "#0f172a",
+    color: "#e2e8f0",
   },
 
   emojiActive: {
-    border: "2px solid #14b8a6",
-    background: "#ecfeff"
+    border: "2px solid #6366f1",
+    background: "#111827",
   },
 
   emojiText: {
     fontSize: 12,
-    marginTop: 6
+    marginTop: 6,
   },
 
   actions: {
     display: "flex",
     justifyContent: "space-between",
-    marginTop: 36
+    marginTop: 36,
   },
 
   ghost: {
     background: "transparent",
     border: "none",
-    color: "#0f766e",
-    fontWeight: 600
+    color: "#818cf8",
+    fontWeight: 600,
+    cursor: "pointer",
   },
 
   outline: {
     background: "transparent",
-    border: "2px solid #14b8a6",
+    border: "2px solid #6366f1",
     padding: "10px 22px",
     borderRadius: 30,
-    color: "#14b8a6",
-    fontWeight: 600
+    color: "#6366f1",
+    fontWeight: 600,
+    cursor: "pointer",
   },
 
   submit: {
-    background: "linear-gradient(135deg,#0f766e,#14b8a6)",
+    background: "linear-gradient(135deg,#6366f1,#ec4899)",
     color: "#fff",
     border: "none",
     padding: "14px 36px",
     borderRadius: 30,
     fontWeight: 700,
-    boxShadow: "0 12px 28px rgba(15,118,110,0.35)",
-    cursor: "pointer"
+    boxShadow: "0 12px 28px rgba(236,72,153,0.35)",
+    cursor: "pointer",
   },
+
   resultCard: {
-  marginTop: 32,
-  padding: 26,
-  borderRadius: 22,
-  background: "#f8fffe",
-  border: "1px solid #ccfbf1",
-  boxShadow: "0 10px 26px rgba(15,118,110,0.12)"
-},
+    marginTop: 32,
+    padding: 26,
+    borderRadius: 22,
+    background: "#111827",
+    border: "1px solid rgba(99,102,241,0.3)",
+    boxShadow: "0 10px 30px rgba(99,102,241,0.2)",
+  },
 
-resultTitle: {
-  textAlign: "center",
-  fontSize: 18,
-  fontWeight: 700,
-  marginBottom: 18,
-  color: "#0f766e"
-},
+  resultTitle: {
+    textAlign: "center",
+    fontSize: 20,
+    fontWeight: 800,
+    marginBottom: 18,
+    color: "#818cf8",
+  },
 
-resultGrid: {
-  display: "grid",
-  gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
-  gap: 18
-},
+  resultGrid: {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+    gap: 18,
+  },
 
-resultItem: {
-  background: "#ffffff",
-  padding: 16,
-  borderRadius: 16,
-  textAlign: "center",
-  boxShadow: "0 6px 14px rgba(0,0,0,0.06)"
-},
+  resultItem: {
+    background: "#0f172a",
+    padding: 16,
+    borderRadius: 16,
+    textAlign: "center",
+    border: "1px solid rgba(99,102,241,0.2)",
+  },
 
-resultLabel: {
-  fontSize: 13,
-  fontWeight: 500,
-  color: "#64748b",
-  marginBottom: 6
-},
+  resultLabel: {
+    fontSize: 13,
+    fontWeight: 500,
+    color: "#94a3b8",
+    marginBottom: 6,
+  },
 
-resultValue: {
-  fontSize: 18,
-  fontWeight: 600,
-  color: "#0f766e"
-},
-
+  resultValue: {
+    fontSize: 18,
+    fontWeight: 600,
+    color: "#e2e8f0",
+  },
 };

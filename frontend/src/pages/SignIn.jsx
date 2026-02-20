@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { supabase } from "../supabaseClient";
 import { useNavigate, Link } from "react-router-dom";
-import bgImage from "../assets/login-bg.png";
-import cardImage from "../assets/login-card.png";
+import bgImage from "../assets/login-dark-bg.png";
+import Particles from "../components/Particles";
 
 export default function SignIn() {
   const [email, setEmail] = useState("");
@@ -26,194 +26,198 @@ export default function SignIn() {
   };
 
   return (
-    <div style={page}>
-      <div style={overlay}></div>
+    <div style={styles.page}>
+      <Particles />
+      <div style={styles.card}>
 
-      <div style={card}>
-        {/* LEFT IMAGE */}
-        <div style={imagePanel}>
-          <img src={cardImage} alt="Mental wellness" style={image} />
-        </div>
+        <h2 style={styles.title}>Welcome Back</h2>
 
-        {/* RIGHT FORM */}
-        <div style={formPanel}>
-          <h2 style={title}>Welcome Back</h2>
-          <p style={subtitle}>
-            Continue your personalized mental wellness journey.
-          </p>
+        <p style={styles.subtitle}>
+          Sign in to continue your mental wellness journey
+        </p>
 
-          <form onSubmit={handleSignIn} style={form}>
+        <form onSubmit={handleSignIn} style={styles.form}>
+
+          <div style={styles.inputGroup}>
+            <label style={styles.label}>Email Address</label>
             <input
               type="email"
-              placeholder="Email address"
+              placeholder="Enter your email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              style={input}
+              style={styles.input}
             />
+          </div>
 
+          <div style={styles.inputGroup}>
+            <label style={styles.label}>Password</label>
             <input
               type="password"
-              placeholder="Enter your password"
+              placeholder="Enter password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              style={input}
+              style={styles.input}
             />
+          </div>
 
-            <button style={btn}>Sign In</button>
-          </form>
+          <button style={styles.btn}>Sign In</button>
+        </form>
 
-          {msg && <p style={message}>{msg}</p>}
+        {msg && <p style={styles.message}>{msg}</p>}
 
-          <p style={footerText}>
-            Don’t have an account?{" "}
-            <Link to="/signup" style={link}>
-              Sign Up
-            </Link>
-          </p>
-        </div>
+        <p style={styles.footerText}>
+          Don’t have an account?{" "}
+          <Link to="/signup" style={styles.link}>
+            Create Account
+          </Link>
+        </p>
       </div>
 
-      {/* GLOBAL ANIMATIONS */}
       <style>{`
-        @keyframes float {
-          0%   { transform: translateY(-6px); }
-          50%  { transform: translateY(6px); }
-          100% { transform: translateY(-6px); }
-        }
-
         input:focus {
-          border-color: #14b8a6;
-          box-shadow: 0 0 0 3px rgba(20,184,166,0.25);
+          border-color: #6366f1;
+          box-shadow: 0 0 0 3px rgba(99,102,241,0.3);
         }
 
         button:hover {
-          box-shadow: 0 0 30px rgba(20,184,166,0.6);
-          transform: translateY(-1px);
+          transform: translateY(-2px);
+          box-shadow: 0 0 25px rgba(236,72,153,0.5);
         }
+          
       `}</style>
     </div>
   );
 }
 
-/* ================= STYLES ================= */
+/* ================= DARK THEME STYLES ================= */
 
-const page = {
+/* ================= PREMIUM DARK THEME STYLES ================= */
+
+const styles = {
+  page: {
   minHeight: "100vh",
-  backgroundImage: `url(${bgImage})`,
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  padding: "20px",
+
+  backgroundImage: `linear-gradient(
+    rgba(10,15,26,0.30),
+    rgba(10,15,26,0.45)
+  ), url(${bgImage})`,
+
   backgroundSize: "cover",
   backgroundPosition: "center",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
+  backgroundRepeat: "no-repeat",
+  backgroundAttachment: "fixed",
+
   position: "relative",
-};
+  overflow: "hidden",
+},
 
-const overlay = {
-  position: "absolute",
-  inset: 0,
-  background: "rgba(255,255,255,0.12)",
-  backdropFilter: "blur(10px)",
-};
 
-const card = {
+  card: {
+  width: "100%",
+  maxWidth: "460px",
+  padding: "46px 40px",
+  borderRadius: "26px",
+
+  background: "rgba(15, 23, 42, 0.95)",
+  backdropFilter: "blur(14px)",
+  WebkitBackdropFilter: "blur(14px)",
+
+  border: "1px solid rgba(99,102,241,0.35)",
+  boxShadow: "0 25px 70px rgba(0,0,0,0.7)",
+
+  textAlign: "center",
+  animation: "fadeIn 0.8s ease, floatCard 6s ease-in-out infinite",
+
   position: "relative",
   zIndex: 2,
-  width: "92%",
-  maxWidth: "1050px",
-  height: "600px",
-  display: "grid",
-  gridTemplateColumns: "1.1fr 1fr",
-  background: "rgba(255,255,255,0.95)",
-  borderRadius: "30px",
-  overflow: "hidden",
-  boxShadow: "0 40px 90px rgba(0,0,0,0.25)",
-};
-
-/* LEFT IMAGE PANEL */
-const imagePanel = {
-  background:
-    "linear-gradient(135deg, rgba(15,118,110,0.9), rgba(20,184,166,0.9))",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  padding: "12px",   
-};
-
-const image = {
-  width: "98%",        
-  height: "98%",       
-  objectFit: "contain",
-  borderRadius: "22px",
-  animation: "float 6s ease-in-out infinite",
-  boxShadow: "0 18px 45px rgba(0,0,0,0.25)",
-};
+},
 
 
-/* RIGHT FORM PANEL */
-const formPanel = {
-  padding: "70px 60px",
-  display: "flex",
-  flexDirection: "column",
-  justifyContent: "center",
-};
+  title: {
+    fontSize: "34px",
+    fontWeight: "800",
+    marginBottom: "8px",
+    letterSpacing: "0.3px",
+    background: "linear-gradient(90deg, #818cf8, #ec4899)",
+    WebkitBackgroundClip: "text",
+    WebkitTextFillColor: "transparent",
+  },
 
-const title = {
-  fontSize: "34px",
-  marginBottom: "8px",
-  color: "#0f172a",
-};
+  subtitle: {
+    fontSize: "14px",
+    marginBottom: "30px",
+    color: "#94a3b8",
+  },
 
-const subtitle = {
-  fontSize: "15px",
-  marginBottom: "34px",
-  color: "#475569",
-};
+  form: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "22px",
+  },
 
-const form = {
-  display: "flex",
-  flexDirection: "column",
-  gap: "16px",
-};
+  inputGroup: {
+    textAlign: "left",
+  },
 
-const input = {
-  padding: "16px 18px",
-  borderRadius: "14px",
-  border: "1px solid #cbd5f5",
-  fontSize: "15px",
-  outline: "none",
-  transition: "0.25s",
-};
+  label: {
+    display: "block",
+    fontSize: "13px",
+    marginBottom: "6px",
+    color: "#c7d2fe",
+    fontWeight: "500",
+  },
 
-const btn = {
-  marginTop: "14px",
-  padding: "16px",
-  borderRadius: "16px",
-  border: "none",
-  background: "linear-gradient(135deg, #0f766e, #14b8a6)",
-  color: "#fff",
-  fontSize: "16px",
-  fontWeight: "600",
-  cursor: "pointer",
-  transition: "0.35s",
-};
+  input: {
+    width: "100%",
+    padding: "15px 18px",
+    borderRadius: "16px",
+    border: "1px solid rgba(99,102,241,0.35)",
+    fontSize: "15px",
+    outline: "none",
+    transition: "0.25s ease",
+    background: "rgba(17,24,39,0.85)",
+    color: "#e2e8f0",
+  },
 
-const message = {
-  marginTop: "14px",
-  fontSize: "14px",
-  color: "#0f766e",
-};
+  btn: {
+    marginTop: "14px",
+    padding: "16px",
+    borderRadius: "18px",
+    border: "none",
 
-const footerText = {
-  marginTop: "22px",
-  fontSize: "14px",
-  color: "#64748b",
-};
+    background: "linear-gradient(90deg, #6366f1, #ec4899)",
+    color: "#fff",
 
-const link = {
-  color: "#0f766e",
-  fontWeight: "600",
-  cursor: "pointer",
-  textDecoration: "none",
+    fontSize: "16px",
+    fontWeight: "700",
+    cursor: "pointer",
+
+    transition: "0.3s ease",
+
+    boxShadow: "0 0 20px rgba(236,72,153,0.35)",
+  },
+
+  message: {
+    marginTop: "14px",
+    fontSize: "14px",
+    color: "#ec4899",
+  },
+
+  footerText: {
+    marginTop: "24px",
+    fontSize: "14px",
+    color: "#94a3b8",
+  },
+
+  link: {
+    color: "#a5b4fc",
+    fontWeight: "600",
+    textDecoration: "none",
+  },
 };

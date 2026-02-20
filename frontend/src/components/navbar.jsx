@@ -11,13 +11,13 @@ export default function Navbar() {
   };
 
   return (
-    <nav style={navbar}>
-      <div style={logoWrap} onClick={() => navigate("/home")}>
-        <span style={logoIcon}>🌿</span>
-        <span style={logoText}>MindCare</span>
+    <nav style={styles.navbar}>
+      <div style={styles.logoWrap} onClick={() => navigate("/home")}>
+        <span style={styles.logoIcon}>🧠</span>
+        <span style={styles.logoText}>MindCare</span>
       </div>
 
-      <div style={navLinks}>
+      <div style={styles.navLinks}>
         <NavItem
           label="Home"
           path="/home"
@@ -39,15 +39,32 @@ export default function Navbar() {
           navigate={navigate}
         />
 
-        <div style={profileWrap} onClick={() => navigate("/profile")}>
+        <div
+          style={styles.profileWrap}
+          onClick={() => navigate("/profile")}
+          onMouseEnter={(e) =>
+            (e.currentTarget.style.boxShadow =
+              "0 0 12px rgba(99,102,241,0.5)")
+          }
+          onMouseLeave={(e) => (e.currentTarget.style.boxShadow = "none")}
+        >
           <img
             src="https://api.dicebear.com/7.x/initials/svg?seed=User"
             alt="profile"
-            style={profileImg}
+            style={styles.profileImg}
           />
         </div>
 
-        <button style={logoutBtn} onClick={handleLogout}>
+        <button
+          style={styles.logoutBtn}
+          onClick={handleLogout}
+          onMouseEnter={(e) =>
+            (e.currentTarget.style.transform = "translateY(-2px)")
+          }
+          onMouseLeave={(e) =>
+            (e.currentTarget.style.transform = "translateY(0)")
+          }
+        >
           Logout
         </button>
       </div>
@@ -64,113 +81,126 @@ const NavItem = ({ label, path, current, navigate }) => {
     <span
       onClick={() => navigate(path)}
       style={{
-        ...navItem,
-        ...(active ? activeNavItem : {}),
+        ...styles.navItem,
+        ...(active ? styles.activeNavItem : {}),
       }}
+      onMouseEnter={(e) =>
+        (e.currentTarget.style.color = "#818cf8")
+      }
+      onMouseLeave={(e) =>
+        (e.currentTarget.style.color = active ? "#818cf8" : "#cbd5f5")
+      }
     >
       {label}
-      {active && <span style={activeDot} />}
+
+      {active && <span style={styles.activeDot} />}
     </span>
   );
 };
 
-/* ================= STYLES ================= */
+/* ================= STYLES - DARK THEME ================= */
 
-const navbar = {
-  position: "fixed",
-  top: 0,
-  left: 0,
-  width: "100%",
-  height: "58px",
-  padding: "0 60px",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "space-between",
-  background: "rgba(255,255,255,0.88)",
-  backdropFilter: "blur(12px)",
-  WebkitBackdropFilter: "blur(12px)",
-  borderBottom: "1px solid rgba(15,118,110,0.12)",
-  boxShadow: "0 8px 22px rgba(15,118,110,0.05)",
-  zIndex: 1000,
-};
+const styles = {
+  navbar: {
+    position: "fixed",
+    top: 0,
+    left: 0,
+    width: "100%",
+    height: "60px",
+    padding: "0 70px",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
 
-const logoWrap = {
-  display: "flex",
-  alignItems: "center",
-  gap: "10px",
-  cursor: "pointer",
-};
+    background: "rgba(10,15,30,0.85)",
+    backdropFilter: "blur(12px)",
+    WebkitBackdropFilter: "blur(12px)",
 
-const logoIcon = {
-  fontSize: "22px",
-};
+    borderBottom: "1px solid rgba(99,102,241,0.25)",
+    boxShadow: "0 10px 30px rgba(0,0,0,0.4)",
 
-const logoText = {
-  fontSize: "20px",
-  fontWeight: 800,
-  letterSpacing: "0.5px",
-  background: "linear-gradient(135deg,#0f766e,#14b8a6)",
-  WebkitBackgroundClip: "text",
-  WebkitTextFillColor: "transparent",
-};
+    zIndex: 1000,
+  },
 
-const navLinks = {
-  display: "flex",
-  alignItems: "center",
-  gap: "26px",
-};
+  logoWrap: {
+    display: "flex",
+    alignItems: "center",
+    gap: "10px",
+    cursor: "pointer",
+  },
 
-const navItem = {
-  position: "relative",
-  fontSize: "14px",
-  fontWeight: "500",
-  cursor: "pointer",
-  color: "#334155",
-  padding: "6px 2px",
-  transition: "0.25s ease",
-};
+  logoIcon: {
+    fontSize: "24px",
+  },
 
-const activeNavItem = {
-  color: "#0f766e",
-  fontWeight: "600",
-};
+  logoText: {
+    fontSize: "21px",
+    fontWeight: 800,
+    letterSpacing: "0.6px",
+    background: "linear-gradient(135deg,#6366f1,#ec4899)",
+    WebkitBackgroundClip: "text",
+    WebkitTextFillColor: "transparent",
+  },
 
-const activeDot = {
-  position: "absolute",
-  bottom: "-6px",
-  left: "50%",
-  transform: "translateX(-50%)",
-  width: "6px",
-  height: "6px",
-  borderRadius: "50%",
-  background: "linear-gradient(135deg,#0f766e,#14b8a6)",
-};
+  navLinks: {
+    display: "flex",
+    alignItems: "center",
+    gap: "28px",
+  },
 
-const profileWrap = {
-  width: "36px",
-  height: "36px",
-  borderRadius: "50%",
-  overflow: "hidden",
-  border: "2px solid rgba(15,118,110,0.6)",
-  cursor: "pointer",
-  transition: "0.3s",
-};
+  navItem: {
+    position: "relative",
+    fontSize: "14px",
+    fontWeight: "500",
+    cursor: "pointer",
+    color: "#cbd5f5",
+    padding: "6px 4px",
+    transition: "0.25s ease",
+  },
 
-const profileImg = {
-  width: "100%",
-  height: "100%",
-  objectFit: "cover",
-};
+  activeNavItem: {
+    color: "#818cf8",
+    fontWeight: "600",
+  },
 
-const logoutBtn = {
-  padding: "8px 20px",
-  borderRadius: "20px",
-  border: "none",
-  background: "linear-gradient(135deg,#0f766e,#14b8a6)",
-  color: "#fff",
-  fontWeight: "600",
-  fontSize: "13px",
-  cursor: "pointer",
-  boxShadow: "0 8px 18px rgba(15,118,110,0.25)",
-  transition: "0.3s",
+  activeDot: {
+    position: "absolute",
+    bottom: "-6px",
+    left: "50%",
+    transform: "translateX(-50%)",
+    width: "8px",
+    height: "8px",
+    borderRadius: "50%",
+    background: "linear-gradient(135deg,#6366f1,#ec4899)",
+    boxShadow: "0 0 10px rgba(236,72,153,0.8)",
+  },
+
+  profileWrap: {
+    width: "38px",
+    height: "38px",
+    borderRadius: "50%",
+    overflow: "hidden",
+    border: "2px solid rgba(99,102,241,0.6)",
+    cursor: "pointer",
+    transition: "0.3s ease",
+  },
+
+  profileImg: {
+    width: "100%",
+    height: "100%",
+    objectFit: "cover",
+  },
+
+  logoutBtn: {
+    padding: "8px 22px",
+    borderRadius: "22px",
+    border: "none",
+    background: "linear-gradient(135deg,#6366f1,#ec4899)",
+    color: "#fff",
+    fontWeight: "700",
+    fontSize: "13px",
+    cursor: "pointer",
+    boxShadow: "0 10px 22px rgba(99,102,241,0.4)",
+    transition: "0.3s ease",
+  },
 };

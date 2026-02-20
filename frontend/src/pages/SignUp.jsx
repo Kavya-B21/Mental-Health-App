@@ -1,13 +1,14 @@
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../supabaseClient";
 import { useState } from "react";
-import cardImage from "../assets/signup.png";
-import bgImage from "../assets/bg2.png";
+import Particles from "../components/Particles";
+import bgImage from "../assets/login-dark-bg.png";
 
 export default function Signup() {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [msg, setMsg] = useState("");
 
   const handleSignup = async (e) => {
     e.preventDefault();
@@ -18,234 +19,212 @@ export default function Signup() {
     });
 
     if (!error) navigate("/home");
-    else alert(error.message);
+    else setMsg(error.message);
   };
 
   return (
-    <div style={page}>
-      <div style={overlay}></div>
+    <div style={styles.page}>
 
-      <div style={card}>
-        {/* LEFT IMAGE */}
-        <div style={imagePanel}>
-          <img
-            src={cardImage}
-            alt="Mental wellness"
-            style={image}
-            className="float"
-          />
-        </div>
+      <Particles />
 
-        {/* RIGHT FORM */}
-        <div style={formPanel}>
-          <h2 style={title}>Create Your Account</h2>
-          <p style={subtitle}>
-            Start your personalized mental wellness journey today.
-          </p>
+      <div style={styles.card}>
 
-          <form onSubmit={handleSignup} style={form}>
+        <h2 style={styles.title}>Create Account</h2>
+
+        <p style={styles.subtitle}>
+          Start your mental wellness journey with a secure account
+        </p>
+
+        <form onSubmit={handleSignup} style={styles.form}>
+
+          <div style={styles.inputGroup}>
+            <label style={styles.label}>Email Address</label>
             <input
               type="email"
-              placeholder="Email address"
+              placeholder="Enter your email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              style={input}
-              className="glow-input"
+              style={styles.input}
             />
+          </div>
 
+          <div style={styles.inputGroup}>
+            <label style={styles.label}>Password</label>
             <input
               type="password"
-              placeholder="Create a secure password"
+              placeholder="Create a strong password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              style={input}
-              className="glow-input"
+              style={styles.input}
             />
+          </div>
 
-            <button style={btn} className="ripple">
-              Sign Up
-            </button>
-          </form>
+          <button style={styles.btn}>Create Account</button>
+        </form>
 
-          <p style={footerText}>
-            Already have an account?{" "}
-            <span style={link} onClick={() => navigate("/")}>
-              Sign In
-            </span>
-          </p>
-        </div>
+        {msg && <p style={styles.message}>{msg}</p>}
+
+        <p style={styles.footerText}>
+          Already have an account?{" "}
+          <span style={styles.link} onClick={() => navigate("/")}>
+            Sign In
+          </span>
+        </p>
+
       </div>
 
-      {/* ANIMATIONS */}
-      <style>{cssAnimations}</style>
+      <style>{`
+        input:focus {
+          border-color: #6366f1;
+          box-shadow: 0 0 0 3px rgba(99,102,241,0.3);
+        }
+
+        button:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 0 25px rgba(236,72,153,0.5);
+        }
+
+        @keyframes fadeIn {
+          from {
+            opacity: 0;
+            transform: translateY(20px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+
+        @keyframes floatCard {
+          0% { transform: translateY(0px); }
+          50% { transform: translateY(-8px); }
+          100% { transform: translateY(0px); }
+        }
+      `}</style>
     </div>
   );
 }
 
-/* ================= STYLES ================= */
+/* ================= DARK THEME STYLES ================= */
 
-const page = {
-  minHeight: "100vh",
-  backgroundImage: `url(${bgImage})`,
-  backgroundSize: "cover",
-  backgroundPosition: "center",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  position: "relative",
+const styles = {
+  page: {
+    minHeight: "100vh",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    padding: "20px",
+
+    backgroundImage: `linear-gradient(
+      rgba(10,15,26,0.30),
+      rgba(10,15,26,0.45)
+    ), url(${bgImage})`,
+
+    backgroundSize: "cover",
+    backgroundPosition: "center",
+    backgroundRepeat: "no-repeat",
+    backgroundAttachment: "fixed",
+
+    position: "relative",
+    overflow: "hidden",
+  },
+
+  card: {
+    width: "100%",
+    maxWidth: "460px",
+    padding: "46px 40px",
+    borderRadius: "26px",
+
+    background: "rgba(15, 23, 42, 0.96)",
+    backdropFilter: "blur(14px)",
+    WebkitBackdropFilter: "blur(14px)",
+
+    border: "1px solid rgba(99,102,241,0.35)",
+    boxShadow: "0 25px 70px rgba(0,0,0,0.7)",
+
+    textAlign: "center",
+    animation: "fadeIn 0.8s ease, floatCard 6s ease-in-out infinite",
+
+    position: "relative",
+    zIndex: 2,
+  },
+
+  title: {
+    fontSize: "32px",
+    fontWeight: "800",
+    marginBottom: "8px",
+    color: "#e2e8f0",
+    background: "linear-gradient(90deg, #6366f1, #ec4899)",
+    WebkitBackgroundClip: "text",
+    WebkitTextFillColor: "transparent",
+  },
+
+  subtitle: {
+    fontSize: "14px",
+    marginBottom: "28px",
+    color: "#94a3b8",
+  },
+
+  form: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "20px",
+  },
+
+  inputGroup: {
+    textAlign: "left",
+  },
+
+  label: {
+    display: "block",
+    fontSize: "13px",
+    marginBottom: "6px",
+    color: "#c7d2fe",
+  },
+
+  input: {
+    width: "100%",
+    padding: "14px 16px",
+    borderRadius: "14px",
+    border: "1px solid rgba(99,102,241,0.3)",
+    fontSize: "15px",
+    outline: "none",
+    transition: "0.25s",
+    background: "#111827",
+    color: "#e2e8f0",
+  },
+
+  btn: {
+    marginTop: "12px",
+    padding: "15px",
+    borderRadius: "16px",
+    border: "none",
+    background: "linear-gradient(90deg, #6366f1, #ec4899)",
+    color: "#fff",
+    fontSize: "16px",
+    fontWeight: "700",
+    cursor: "pointer",
+    transition: "0.3s",
+  },
+
+  message: {
+    marginTop: "14px",
+    fontSize: "14px",
+    color: "#ec4899",
+  },
+
+  footerText: {
+    marginTop: "22px",
+    fontSize: "14px",
+    color: "#94a3b8",
+  },
+
+  link: {
+    color: "#a5b4fc",
+    fontWeight: "600",
+    textDecoration: "none",
+    cursor: "pointer",
+  },
 };
-
-const overlay = {
-  position: "absolute",
-  inset: 0,
-  background:
-    "linear-gradient(120deg, rgba(255,255,255,0.25), rgba(255,255,255,0.05))",
-  backdropFilter: "blur(6px)",
-  animation: "gradientFlow 10s ease infinite",
-};
-
-const card = {
-  position: "relative",
-  zIndex: 2,
-  width: "92%",
-  maxWidth: "1050px",
-  height: "600px",
-  display: "grid",
-  gridTemplateColumns: "1fr 1fr",
-  background: "rgba(255,255,255,0.88)",
-  borderRadius: "28px",
-  overflow: "hidden",
-  boxShadow: "0 40px 80px rgba(0,0,0,0.25)",
-  backdropFilter: "blur(12px)",
-  animation: "fadeUp 0.7s ease",
-};
-
-/* LEFT IMAGE PANEL */
-const imagePanel = {
-  background:
-    "linear-gradient(135deg, rgba(15,118,110,0.95), rgba(20,184,166,0.95))",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  padding: "18px",
-};
-
-const image = {
-  width: "100%",
-  height: "100%",
-  objectFit: "cover",
-  borderRadius: "20px",
-  boxShadow: "0 25px 60px rgba(0,0,0,0.25)",
-  transform: "scale(1.08)",   // 👈 makes illustration bigger
-};
-
-
-/* RIGHT FORM PANEL */
-const formPanel = {
-  padding: "70px 60px",
-  display: "flex",
-  flexDirection: "column",
-  justifyContent: "center",
-};
-
-const title = {
-  fontSize: "34px",
-  marginBottom: "8px",
-  color: "#0f172a",
-};
-
-const subtitle = {
-  fontSize: "15px",
-  marginBottom: "34px",
-  color: "#475569",
-};
-
-const form = {
-  display: "flex",
-  flexDirection: "column",
-  gap: "16px",
-};
-
-const input = {
-  padding: "16px 18px",
-  borderRadius: "14px",
-  border: "1px solid #cbd5f5",
-  fontSize: "15px",
-  outline: "none",
-  transition: "0.3s",
-};
-
-const btn = {
-  marginTop: "14px",
-  padding: "16px",
-  borderRadius: "16px",
-  border: "none",
-  background: "linear-gradient(135deg, #0f766e, #14b8a6)",
-  color: "#fff",
-  fontSize: "16px",
-  fontWeight: "600",
-  cursor: "pointer",
-  position: "relative",
-  overflow: "hidden",
-};
-
-const footerText = {
-  marginTop: "22px",
-  fontSize: "14px",
-  color: "#64748b",
-};
-
-const link = {
-  color: "#0f766e",
-  fontWeight: "600",
-  cursor: "pointer",
-};
-
-/* ================= ANIMATIONS ================= */
-
-const cssAnimations = `
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes float {
-  0% { transform: translateY(0px); }
-  50% { transform: translateY(-12px); }
-  100% { transform: translateY(0px); }
-}
-
-.float {
-  animation: float 4s ease-in-out infinite;
-}
-
-@keyframes gradientFlow {
-  0% { filter: hue-rotate(0deg); }
-  100% { filter: hue-rotate(25deg); }
-}
-
-.glow-input:focus {
-  border-color: #14b8a6;
-  box-shadow: 0 0 0 3px rgba(20,184,166,0.25);
-}
-
-.ripple::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle, rgba(255,255,255,0.35) 10%, transparent 10%);
-  background-size: 150%;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.ripple:hover::after {
-  opacity: 1;
-}
-
-.ripple:hover {
-  box-shadow: 0 0 25px rgba(20,184,166,0.6);
-}
-`;

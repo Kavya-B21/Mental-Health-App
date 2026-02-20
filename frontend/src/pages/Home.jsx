@@ -1,322 +1,489 @@
 import { useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Navbar from "../components/navbar";
-import heroImg from "../assets/hero.png";
+import Button from "../components/ui/Button";
+import { motion } from "framer-motion";
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  Title,
+  Tooltip,
+  Legend,
+  LineElement,
+  PointElement
+} from "chart.js";
 
+import { Bar, Line } from "react-chartjs-2";
+
+ChartJS.register(
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  LineElement,
+  PointElement,
+  Title,
+  Tooltip,
+  Legend
+);
 export default function Home() {
   const navigate = useNavigate();
-  const [activeTopic, setActiveTopic] = useState("Anxiety");
+  const [loaded, setLoaded] = useState(false);
 
-  const contentMap = {
-    Anxiety: {
-      meaning:
-        "Anxiety is a mental health condition marked by excessive fear or worry.",
-      symptoms: [
-        "Constant worrying",
-        "Restlessness",
-        "Rapid heartbeat",
-        "Difficulty concentrating",
-        "Sleep problems",
-      ],
-      overcome: [
-        "Meditation",
-        "Deep breathing",
-        "Physical activity",
-        "Reduce caffeine",
-        "CBT therapy",
-      ],
-    },
-    Depression: {
-      meaning:
-        "Depression affects mood, thoughts, and daily functioning.",
-      symptoms: [
-        "Low mood",
-        "Loss of interest",
-        "Fatigue",
-        "Sleep changes",
-        "Hopelessness",
-      ],
-      overcome: [
-        "Therapy",
-        "Routine building",
-        "Exercise",
-        "Journaling",
-        "Social connection",
-      ],
-    },
-    "Sleep Issues": {
-      meaning:
-        "Sleep issues involve difficulty falling or staying asleep.",
-      symptoms: [
-        "Insomnia",
-        "Night awakenings",
-        "Fatigue",
-        "Poor focus",
-        "Irritability",
-      ],
-      overcome: [
-        "Sleep schedule",
-        "Limit screen time",
-        "Meditation",
-        "Relaxation",
-        "Healthy bedtime habits",
-      ],
-    },
-    Stress: {
-      meaning:
-        "Stress is the body's reaction to pressure and overload.",
-      symptoms: [
-        "Irritability",
-        "Muscle tension",
-        "Poor focus",
-        "Sleep issues",
-        "Headaches",
-      ],
-      overcome: [
-        "Time management",
-        "Breathing exercises",
-        "Physical activity",
-        "Hobbies",
-        "Social support",
-      ],
-    },
-  };
+  useEffect(() => {
+    setLoaded(true);
+  }, []);
 
   return (
-    <div style={page}>
+    <div style={styles.page}>
       <Navbar />
 
       {/* HERO */}
-      <section style={hero}>
-        <div style={heroContent}>
-          <h1 style={heading}>
-            Mental Health <span style={highlight}>Awareness</span>
+      <section
+        style={{
+          ...styles.hero,
+          opacity: loaded ? 1 : 0,
+          transform: loaded ? "translateY(0)" : "translateY(40px)",
+        }}
+      >
+        <div style={styles.heroContent}>
+          <h1 style={styles.heading}>
+            Understanding Mental Health  
+            <span style={styles.gradient}> Made Simple</span>
           </h1>
 
-          <p style={description}>
-            A next-generation mental wellness platform designed to help you
-            understand, track, and improve your emotional well-being using
-            compassionate, data-driven intelligence.
+          <p style={styles.description}>
+            A modern platform that helps you understand your mental well-being  
+            with clarity, privacy, and intelligent insights — without judgment,  
+            labels, or complexity.
           </p>
 
-          <div style={ctaGroup}>
-            <button style={primaryBtn} onClick={() => navigate("/risk-analysis")}>
-              Risk Analysis
-            </button>
+          <div style={styles.ctaGroup}>
+            <Button onClick={() => navigate("/risk-analysis")}>
+              Begin Assessment
+            </Button>
 
-            <button
-              style={secondaryBtn}
-              onClick={() => navigate("/care-gap-analysis")}
-            >
-              Care Gap Analysis
-            </button>
+            <Button variant="secondary" onClick={() => navigate("/care-gap-analysis")}>
+              Learn More
+            </Button>
           </div>
-        </div>
-
-        <div style={heroImgWrap}>
-          <img src={heroImg} alt="Mental wellness" style={heroImage} />
         </div>
       </section>
 
-      {/* INSIGHTS */}
-      <section style={insightSection}>
-        <h2 style={subTitle}>Understand Common Mental Health Concerns</h2>
+      {/* PROBLEM STATEMENT */}
+      
+      {/* REAL DATA VISUALIZATION SECTION */}
+      <AnimatedSection title="Mental Health – Global Reality">
 
-        <div style={subBtnGroup}>
-          {Object.keys(contentMap).map((key) => (
-            <button
-              key={key}
-              style={{
-                ...subBtn,
-                ...(activeTopic === key ? activeSubBtn : {}),
+        <p style={styles.chartIntro}>
+          These statistics are based on publicly reported global mental health data  
+          from organizations like WHO and Our World in Data.
+        </p>
+
+        <div style={styles.chartGrid}>
+
+          <div style={styles.chartCard}>
+            <h3 style={styles.chartTitle}>Global Prevalence of Mental Health Conditions</h3>
+
+            <Bar
+              data={{
+                labels: ["Anxiety", "Depression", "Bipolar", "Schizophrenia", "Eating Disorders"],
+                datasets: [
+                  {
+                    label: "Estimated Global Prevalence (%)",
+                    data: [4.0, 3.8, 0.6, 0.3, 0.4],
+                    backgroundColor: [
+                      "#6366f1",
+                      "#ec4899",
+                      "#3b82f6",
+                      "#22c55e",
+                      "#f97316"
+                    ]
+                  }
+                ]
               }}
-              onClick={() => setActiveTopic(key)}
-            >
-              {key}
-            </button>
-          ))}
+            />
+
+            <p style={styles.dataSource}>
+              Source: WHO Global Health Estimates (approximate prevalence rates)
+            </p>
+          </div>
+
+          <div style={styles.chartCard}>
+            <h3 style={styles.chartTitle}>Rise of Student Anxiety Over Years</h3>
+
+            <Line
+              data={{
+                labels: ["2015", "2017", "2019", "2021", "2023"],
+                datasets: [
+                  {
+                    label: "Reported Anxiety Among Students (%)",
+                    data: [25, 30, 35, 42, 48],
+                    borderColor: "#ec4899",
+                    backgroundColor: "#ec4899",
+                    tension: 0.4
+                  }
+                ]
+              }}
+            />
+
+            <p style={styles.dataSource}>
+              Source: Multiple academic mental health surveys (college student mental health reports)
+            </p>
+          </div>
+
         </div>
+        </AnimatedSection>
+    
+      {/* PLATFORM EXPLANATION */}
+      {/* MENTAL HEALTH EDUCATION SECTION */}
+<AnimatedSection title="Understanding Mental Health – In Real Life">
 
-        <div style={card}>
-          <h3 style={cardTitle}>{activeTopic}</h3>
+  <p style={styles.eduIntro}>
+    Mental health is not just about disorders — it’s about how you think, feel, and function every day.  
+    Small struggles often build up silently. Recognizing them early makes all the difference.
+  </p>
 
-          <Section title="What it means">
-            {contentMap[activeTopic].meaning}
-          </Section>
+  <div style={styles.topicContainer}>
 
-          <ListSection
-            title="Common Symptoms"
-            data={contentMap[activeTopic].symptoms}
-          />
+    <div style={styles.topicBlock}>
+      <h3 style={styles.topicTitle}>Stress</h3>
+      <p style={styles.topicText}>
+        Stress is a natural response to pressure.  
+        When it becomes constant, it affects focus, sleep, and emotional balance.  
+        Understanding your stress patterns is the first step toward managing them.
+      </p>
+    </div>
 
-          <ListSection
-            title="Ways to Overcome"
-            data={contentMap[activeTopic].overcome}
-          />
-        </div>
+    <div style={styles.topicBlock}>
+      <h3 style={styles.topicTitle}>Anxiety</h3>
+      <p style={styles.topicText}>
+        Anxiety is more than occasional worry.  
+        It can show up as racing thoughts, overthinking, or physical restlessness.  
+        Identifying anxiety early helps prevent it from controlling daily life.
+      </p>
+    </div>
+
+    <div style={styles.topicBlock}>
+      <h3 style={styles.topicTitle}>Low Mood & Depression</h3>
+      <p style={styles.topicText}>
+        Feeling low occasionally is normal.  
+        But when sadness, loss of motivation, or emotional numbness last too long,  
+        it may signal a deeper concern that deserves attention and care.
+      </p>
+    </div>
+
+    <div style={styles.topicBlock}>
+      <h3 style={styles.topicTitle}>Sleep Problems</h3>
+      <p style={styles.topicText}>
+        Poor sleep is often the earliest sign of mental strain.  
+        Difficulty falling asleep, frequent waking, or constant fatigue  
+        can indicate emotional overload.
+      </p>
+    </div>
+
+    <div style={styles.topicBlock}>
+      <h3 style={styles.topicTitle}>Burnout</h3>
+      <p style={styles.topicText}>
+        Burnout happens when mental and emotional energy is exhausted.  
+        It affects students, professionals, and caregivers alike.  
+        Recognizing burnout early prevents long-term impact.
+      </p>
+    </div>
+
+  </div>
+
+  <p style={styles.eduOutro}>
+    Our platform helps you recognize these signals early and convert them into meaningful insights —  
+    so mental health becomes something you understand, not fear.
+  </p>
+
+</AnimatedSection>
+
+
+      {/* FINAL CTA */}
+      <section style={styles.final}>
+        <h2 style={styles.finalTitle}>
+          Your Mental Health Journey Starts With One Step
+        </h2>
+
+        <p style={styles.finalText}>
+          No pressure. No expectations.  
+          Just a simple way to check in with yourself.
+        </p>
+
+        <Button onClick={() => navigate("/risk-analysis")}>
+          Start Now
+        </Button>
       </section>
     </div>
   );
 }
 
-/* ---------- Helper Components ---------- */
+/* ====== ANIMATED COMPONENTS ====== */
 
-const Section = ({ title, children }) => (
-  <div style={section}>
-    <h4 style={sectionTitle}>{title}</h4>
-    <p style={cardText}>{children}</p>
+const AnimatedBlock = ({ title, text }) => {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setVisible(true), 200);
+    return () => clearTimeout(timer);
+  }, []);
+
+  return (
+    <section
+      style={{
+        ...styles.block,
+        opacity: visible ? 1 : 0,
+        transform: visible ? "translateY(0)" : "translateY(50px)",
+      }}
+    >
+      <h2 style={styles.blockTitle}>{title}</h2>
+      <p style={styles.blockText}>{text}</p>
+    </section>
+  );
+};
+
+const AnimatedSection = ({ title, children }) => {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setVisible(true), 300);
+    return () => clearTimeout(timer);
+  }, []);
+
+  return (
+    <section
+      style={{
+        ...styles.section,
+        opacity: visible ? 1 : 0,
+        transform: visible ? "translateY(0)" : "translateY(40px)",
+      }}
+    >
+      <h2 style={styles.sectionTitle}>{title}</h2>
+      {children}
+    </section>
+  );
+};
+
+const ValueCard = ({ title, text }) => (
+  <div style={styles.card}>
+    <h3 style={styles.cardTitle}>{title}</h3>
+    <p style={styles.cardText}>{text}</p>
   </div>
 );
 
-const ListSection = ({ title, data }) => (
-  <div style={section}>
-    <h4 style={sectionTitle}>{title}</h4>
-    <ul style={list}>
-      {data.map((item, i) => (
-        <li key={i}>{item}</li>
-      ))}
-    </ul>
-  </div>
+const Outcome = ({ text }) => (
+  <div style={styles.outcome}>{text}</div>
 );
 
-/* ---------- STYLES ---------- */
+/* ====== STYLES ====== */
 
-const page = {
-  minHeight: "100vh",
-  background: "linear-gradient(180deg,#f9fffe,#ecfdf9)",
-  paddingTop: "70px",
-};
+const styles = {
+  page: {
+    minHeight: "100vh",
+    background: "#0a0f1a",
+    paddingTop: "70px",
+  },
 
-/* HERO */
+  hero: {
+    padding: "110px 120px",
+    textAlign: "center",
+    transition: "all 1s ease",
+  },
 
-const hero = {
-  display: "grid",
-  gridTemplateColumns: "1.1fr 0.9fr",
-  alignItems: "center",
-  padding: "80px 120px",
-  gap: "50px",
-};
+  heroContent: {
+    maxWidth: 1000,
+    margin: "auto",
+  },
 
-const heroContent = {};
+  heading: {
+    fontSize: "66px",
+    fontWeight: "900",
+    marginBottom: "22px",
+    color: "#e2e8f0",
+  },
 
-const heroImgWrap = {
-  display: "flex",
-  justifyContent: "center",
-};
+  gradient: {
+    background: "linear-gradient(90deg, #6366f1, #ec4899, #3b82f6)",
+    WebkitBackgroundClip: "text",
+    WebkitTextFillColor: "transparent",
+  },
 
-const heroImage = {
-  width: "90%",
-  animation: "float 6s ease-in-out infinite",
-};
+  description: {
+    fontSize: "18px",
+    lineHeight: "1.9",
+    color: "#94a3b8",
+    marginBottom: "36px",
+  },
 
-const heading = {
-  fontSize: "64px",
-  fontWeight: "800",
-  marginBottom: "22px",
-};
+  ctaGroup: {
+    display: "flex",
+    gap: 18,
+    justifyContent: "center",
+  },
 
-const highlight = {
-  background: "linear-gradient(135deg,#0f766e,#14b8a6)",
-  WebkitBackgroundClip: "text",
-  WebkitTextFillColor: "transparent",
-};
+  block: {
+    padding: "80px 120px",
+    textAlign: "center",
+    transition: "all 0.9s ease",
+  },
 
-const description = {
-  fontSize: "18px",
-  lineHeight: "1.8",
-  marginBottom: "38px",
-  color: "#334155",
-};
+  blockTitle: {
+    fontSize: "34px",
+    color: "#e2e8f0",
+    marginBottom: 16,
+  },
 
-const ctaGroup = {
-  display: "flex",
-  gap: "18px",
-};
+  blockText: {
+    fontSize: "17px",
+    color: "#c7d2fe",
+    maxWidth: 900,
+    margin: "auto",
+    lineHeight: 1.9,
+  },
 
-const primaryBtn = {
-  padding: "14px 36px",
-  borderRadius: "30px",
-  border: "none",
-  background: "linear-gradient(135deg,#0f766e,#14b8a6)",
-  color: "#fff",
-  fontWeight: "600",
-  cursor: "pointer",
-  boxShadow: "0 12px 28px rgba(15,118,110,0.35)",
-};
+  section: {
+    padding: "70px 120px",
+    transition: "all 0.9s ease",
+  },
 
-const secondaryBtn = {
-  padding: "14px 36px",
-  borderRadius: "30px",
-  border: "2px solid #0f766e",
-  background: "transparent",
-  color: "#0f766e",
-  fontWeight: "600",
-  cursor: "pointer",
-};
+  sectionTitle: {
+    fontSize: "32px",
+    textAlign: "center",
+    marginBottom: 36,
+    color: "#e2e8f0",
+  },
 
-/* INSIGHTS */
+  grid: {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+    gap: 22,
+  },
 
-const insightSection = {
-  padding: "70px 120px",
-};
+  card: {
+    background: "#0f172a",
+    padding: 26,
+    borderRadius: 18,
+    border: "1px solid rgba(99,102,241,0.3)",
+  },
 
-const subTitle = {
-  fontSize: "34px",
-  marginBottom: "26px",
+  cardTitle: {
+    color: "#a5b4fc",
+    marginBottom: 8,
+  },
+
+  cardText: {
+    color: "#c7d2fe",
+    lineHeight: 1.7,
+  },
+
+  outcomeGrid: {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+    gap: 16,
+  },
+
+  outcome: {
+    background: "#111827",
+    padding: 18,
+    borderRadius: 16,
+    textAlign: "center",
+    color: "#c7d2fe",
+  },
+  
+  chartIntro: {
+    textAlign: "center",
+    color: "#c7d2fe",
+    marginBottom: 20,
+  },
+
+  chartGrid: {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fit, minmax(400px, 1fr))",
+    gap: 30,
+  },
+
+  chartCard: {
+    background: "#0f172a",
+    padding: 24,
+    borderRadius: 18,
+    border: "1px solid rgba(99,102,241,0.3)",
+  },
+
+  chartTitle: {
+    color: "#a5b4fc",
+    marginBottom: 10,
+  },
+
+  dataSource: {
+    fontSize: 12,
+    color: "#94a3b8",
+    marginTop: 10,
+  },
+
+  final: {
+    padding: "100px",
+    textAlign: "center",
+  },
+
+  finalTitle: {
+    fontSize: "38px",
+    color: "#e2e8f0",
+  },
+
+  finalText: {
+    color: "#94a3b8",
+    marginBottom: 30,
+  },
+  eduIntro: {
+  color: "#c7d2fe",
+  fontSize: "17px",
   textAlign: "center",
-};
+  maxWidth: 900,
+  margin: "0 auto 40px auto",
+  lineHeight: 1.9,
+},
 
-const subBtnGroup = {
+topicContainer: {
   display: "flex",
-  justifyContent: "center",
-  gap: "14px",
-  flexWrap: "wrap",
-  marginBottom: "28px",
-};
-
-const subBtn = {
-  padding: "12px 26px",
-  borderRadius: "22px",
-  border: "1px solid #0f766e",
-  background: "#fff",
-  fontWeight: "500",
-  cursor: "pointer",
-};
-
-const activeSubBtn = {
-  background: "linear-gradient(135deg,#0f766e,#14b8a6)",
-  color: "#fff",
-};
-
-const card = {
-  maxWidth: "900px",
+  flexDirection: "column",
+  gap: 24,
+  maxWidth: 1000,
   margin: "auto",
-  padding: "38px",
-  borderRadius: "26px",
-  background: "#ffffff",
-  boxShadow: "0 20px 50px rgba(0,0,0,0.08)",
-};
+},
 
-const cardTitle = {
-  fontSize: "26px",
-  marginBottom: "16px",
-};
+topicBlock: {
+  background: "#0f172a",
+  padding: 24,
+  borderRadius: 18,
+  border: "1px solid rgba(99,102,241,0.25)",
+  boxShadow: "0 12px 28px rgba(0,0,0,0.2)",
+  transition: "all 0.4s ease",
+},
 
-const cardText = {
+topicTitle: {
+  fontSize: "20px",
+  color: "#a5b4fc",
+  marginBottom: 8,
+},
+
+topicText: {
+  color: "#c7d2fe",
+  lineHeight: 1.8,
   fontSize: "16px",
-  lineHeight: "1.7",
-};
+},
 
-const section = {
-  marginBottom: "22px",
-};
+eduOutro: {
+  color: "#94a3b8",
+  fontSize: "16px",
+  textAlign: "center",
+  marginTop: 40,
+  maxWidth: 900,
+  marginLeft: "auto",
+  marginRight: "auto",
+  lineHeight: 1.8,
+},
 
-const sectionTitle = {
-  fontSize: "18px",
-  color: "#0f766e",
-};
-
-const list = {
-  paddingLeft: "18px",
-  lineHeight: "1.7",
 };

@@ -1,53 +1,48 @@
-import Navbar from "../components/Navbar";
+import Navbar from "../components/navbar";
 import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 export default function Services() {
+  const navigate = useNavigate();
+
   return (
-    <div style={page}>
+    <div style={styles.container}>
       <Navbar />
 
       {/* HERO */}
-      <section style={hero}>
-        <div style={heroContent}>
-          <h1 style={heroTitle}>
-            Our <span style={highlight}>Services</span>
+      <section style={styles.hero}>
+        <div style={styles.heroContent}>
+          <h1 style={styles.heroTitle}>
+            Our <span style={styles.highlight}>Services</span>
           </h1>
-          <p style={heroDesc}>
-            Empowering individuals and organizations with data-driven insights,
-            predictive analytics, and compassionate mental healthcare solutions.
+
+          <p style={styles.heroDesc}>
+            Empowering individuals and organizations with intelligent,
+            data-driven insights and compassionate mental healthcare solutions.
           </p>
         </div>
       </section>
 
       {/* SERVICES GRID */}
-      <section style={servicesSection}>
-        <h2 style={sectionTitle}>What We Offer</h2>
+      <section style={styles.servicesSection}>
+        <h2 style={styles.sectionTitle}>What We Offer</h2>
 
-        <div style={grid}>
+        <div style={styles.grid}>
           {[
             {
               title: "Mental Health Risk Analysis",
               desc: "Predictive analytics to identify individuals at risk of mental health challenges using clinical data, screening tools, and behavioral patterns.",
+              route: "/risk-analysis",
             },
             {
               title: "Care Gap Identification",
               desc: "Detect underserved populations and treatment gaps, enabling healthcare providers to improve care accessibility and compliance.",
-            },
-            {
-              title: "Personalized Insights",
-              desc: "AI-powered recommendations tailored to individual mental health needs, promoting early intervention and proactive care.",
-            },
-            {
-              title: "Clinical Decision Support",
-              desc: "Support clinicians with data-backed treatment guidance, screening integration, and risk stratification tools.",
+              route: "/care-gap-analysis",
             },
             {
               title: "Network Adequacy Analysis",
               desc: "Evaluate provider availability, geographic coverage, and appointment access to optimize mental healthcare delivery.",
-            },
-            {
-              title: "Population Health Analytics",
-              desc: "Analyze large-scale trends to guide healthcare policies, interventions, and system-wide improvements.",
+              route: "/care-gap-analysis",
             },
           ].map((item, i) => (
             <AnimatedCard
@@ -55,6 +50,7 @@ export default function Services() {
               index={i}
               title={item.title}
               desc={item.desc}
+              onClick={() => navigate(item.route)}
             />
           ))}
         </div>
@@ -65,7 +61,7 @@ export default function Services() {
 
 /* ================= CARD COMPONENT ================= */
 
-function AnimatedCard({ title, desc, index }) {
+function AnimatedCard({ title, desc, index, onClick }) {
   const ref = useRef(null);
   const [visible, setVisible] = useState(false);
 
@@ -82,103 +78,137 @@ function AnimatedCard({ title, desc, index }) {
   return (
     <div
       ref={ref}
+      onClick={onClick}
       style={{
-        ...card,
-        ...(visible ? cardVisible : cardHidden),
+        ...styles.card,
+        ...(visible ? styles.cardVisible : styles.cardHidden),
         transitionDelay: `${index * 120}ms`,
       }}
+      onMouseEnter={(e) =>
+        (e.currentTarget.style.transform = "translateY(-6px) scale(1.03)")
+      }
+      onMouseLeave={(e) =>
+        (e.currentTarget.style.transform = "translateY(0) scale(1)")
+      }
     >
-      <h3 style={cardTitle}>{title}</h3>
-      <p style={cardDesc}>{desc}</p>
+      <h3 style={styles.cardTitle}>{title}</h3>
+      <p style={styles.cardDesc}>{desc}</p>
+
+      <div style={styles.cardFooter}>
+        <span style={styles.exploreText}>Explore Service →</span>
+      </div>
     </div>
   );
 }
 
-/* ================= STYLES ================= */
+/* ================= DARK THEME STYLES ================= */
 
-const page = {
-  minHeight: "100vh",
-  background: "linear-gradient(135deg, #f8fffd, #ecfeff)",
-  paddingTop: "60px",
-};
+const styles = {
+  container: {
+    minHeight: "100vh",
+    background: "#0a0f1a",
+    paddingTop: "60px",
+  },
 
-/* HERO */
-const hero = {
-  minHeight: "32vh",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  padding: "20px 100px",
-  textAlign: "center",
-};
+  /* HERO */
+  hero: {
+    minHeight: "34vh",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    padding: "40px 100px",
+    textAlign: "center",
+  },
 
-const heroContent = {
-  maxWidth: "850px",
-};
+  heroContent: {
+    maxWidth: "900px",
+  },
 
-const heroTitle = {
-  fontSize: "50px",
-  marginBottom: "10px",
-  color: "#0f172a",
-};
+  heroTitle: {
+    fontSize: "54px",
+    marginBottom: "12px",
+    color: "#e2e8f0",
+    fontWeight: 800,
+  },
 
-const highlight = {
-  color: "#0f766e",
-};
+  highlight: {
+    background: "linear-gradient(135deg,#6366f1,#ec4899)",
+    WebkitBackgroundClip: "text",
+    WebkitTextFillColor: "transparent",
+  },
 
-const heroDesc = {
-  fontSize: "17px",
-  lineHeight: "1.7",
-  color: "#475569",
-};
+  heroDesc: {
+    fontSize: "17px",
+    lineHeight: "1.8",
+    color: "#94a3b8",
+  },
 
-/* SERVICES SECTION */
-const servicesSection = {
-  padding: "20px 100px 80px",
-};
+  /* SERVICES SECTION */
+  servicesSection: {
+    padding: "20px 120px 80px",
+  },
 
-const sectionTitle = {
-  fontSize: "30px",
-  marginBottom: "26px",
-  textAlign: "center",
-  color: "#0f172a",
-};
+  sectionTitle: {
+    fontSize: "32px",
+    marginBottom: "28px",
+    textAlign: "center",
+    color: "#818cf8",
+    fontWeight: 700,
+  },
 
-/* GRID */
-const grid = {
-  display: "grid",
-  gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-  gap: "26px",
-};
+  /* GRID */
+  grid: {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+    gap: "26px",
+  },
 
-/* CARD */
-const card = {
-  background: "#ffffff",
-  padding: "26px",
-  borderRadius: "18px",
-  boxShadow: "0 12px 28px rgba(0,0,0,0.08)",
-  cursor: "pointer",
-  transition: "0.6s ease",
-};
+  /* CARD */
+  card: {
+    background: "#0f172a",
+    padding: "30px",
+    borderRadius: "20px",
+    border: "1px solid rgba(99,102,241,0.3)",
+    boxShadow: "0 18px 40px rgba(99,102,241,0.18)",
+    cursor: "pointer",
+    transition: "0.6s ease",
+    display: "flex",
+    flexDirection: "column",
+    justifyContent: "space-between",
+  },
 
-const cardHidden = {
-  opacity: 0,
-  transform: "translateY(50px)",
-};
+  cardHidden: {
+    opacity: 0,
+    transform: "translateY(50px)",
+  },
 
-const cardVisible = {
-  opacity: 1,
-  transform: "translateY(0)",
-};
+  cardVisible: {
+    opacity: 1,
+    transform: "translateY(0)",
+  },
 
-const cardTitle = {
-  fontSize: "20px",
-  marginBottom: "10px",
-  color: "#0f766e",
-};
+  cardTitle: {
+    fontSize: "21px",
+    marginBottom: "10px",
+    color: "#818cf8",
+    fontWeight: 700,
+  },
 
-const cardDesc = {
-  fontSize: "15px",
-  lineHeight: "1.6",
-  color: "#475569",
+  cardDesc: {
+    fontSize: "15px",
+    lineHeight: "1.7",
+    color: "#cbd5f5",
+  },
+
+  cardFooter: {
+    marginTop: "14px",
+    borderTop: "1px solid rgba(99,102,241,0.2)",
+    paddingTop: "10px",
+  },
+
+  exploreText: {
+    fontSize: "13px",
+    fontWeight: 700,
+    color: "#ec4899",
+  },
 };
